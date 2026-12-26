@@ -4,9 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>جستجوی مشتریان فیبر نوری</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vazirmatn/33.0.3/Vazirmatn-font-face.min.css">
+<meta name="theme-color" content="#0b3d4a">
+<meta name="apple-mobile-web-app-title" content="مشتریان فیبر">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="vendor/xlsx.full.min.js"></script>
 <style>
+  @font-face{
+    font-family:'Vazirmatn';font-weight:100 900;font-display:swap;
+    src:url('vendor/vazirmatn.woff2') format('woff2');
+  }
   :root{
     --ink:#1a2b3c;
     --ink-soft:#5b6b7b;
@@ -33,6 +41,10 @@
   }
   header h1{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
   header .sub{font-size:12px;opacity:.85;margin-top:2px}
+  #installBtn{
+    margin-right:auto;background:#fff;color:var(--accent);border:none;border-radius:9px;
+    font-family:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;cursor:pointer;
+  }
   #reloadBtn{
     background:none;border:none;color:#cde9ec;font-family:inherit;
     font-size:12px;text-decoration:underline;cursor:pointer;padding:0;margin-top:4px;display:none;
@@ -230,6 +242,7 @@
   <h1>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h6"/><path d="M16 12h6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v6.8M12 15.2V22" opacity=".5"/></svg>
     جستجوی مشتریان فیبر نوری
+    <button id="installBtn" hidden>نصب برنامه</button>
   </h1>
   <div class="sub" id="subTitle">فایل اکسل را انتخاب کنید تا جستجو فعال شود</div>
   <button id="reloadBtn">بارگذاری فایل جدید</button>
@@ -696,6 +709,24 @@ function closeSheet(){
 document.getElementById('sheetClose').addEventListener('click', closeSheet);
 back.addEventListener('click', e => { if (e.target === back) closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* ---------- نصب روی گوشی و کارکرد آفلاین ---------- */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
+  navigator.serviceWorker.register('sw.js').catch(err => console.warn('service worker:', err));
+const installBtn = document.getElementById('installBtn');
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  installBtn.hidden = false;
+});
+installBtn.addEventListener('click', () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  installPrompt = null;
+  installBtn.hidden = true;
+});
+window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
 </script>
 </body>
 </html>
