@@ -212,6 +212,7 @@
     border-radius:8px;padding:4px 7px;direction:ltr;
   }
   .mini .mname{flex:1;font-size:14.5px;font-weight:700;min-width:0}
+  .mini .badge{display:table;margin-top:3px}
   .mini .mphone{
     flex:none;font-size:14px;font-weight:800;color:var(--accent);
     direction:ltr;display:flex;align-items:center;gap:5px;
@@ -463,6 +464,7 @@ function hl(s){
 }
 function statusClass(st){
   const n = normalize(st);
+  if (/غیر ?فعال/.test(n)) return 'bad';
   if (/فعال|دایر|وصل|برقرار|نصب شد/.test(n)) return 'ok';
   if (/قطع|لغو|جمع|مسدود|انصراف/.test(n)) return 'bad';
   if (/انتظار|بررسی|رزرو|معلق|در حال/.test(n)) return 'warn';
@@ -655,7 +657,7 @@ function hlFat(key, q){
   return esc(key.slice(0, idx)) + '<mark>' + esc(key.slice(idx, idx + q.length)) + '</mark>' + esc(key.slice(idx + q.length));
 }
 
-/* ---------- دیالوگ: فقط نام و شماره اشتراک ---------- */
+/* ---------- دیالوگ: پورت، نام، وضعیت و شماره تلفن ---------- */
 const back = document.getElementById('sheetBack');
 function openSheet(title, custs, sub, emptyMsg){
   document.getElementById('sheetKey').textContent = title;
@@ -676,7 +678,8 @@ function openSheet(title, custs, sub, emptyMsg){
     for (const d of sorted){
       html += '<a class="mini" href="tel:' + telOf(d.phone) + '">' +
         '<span class="mport">' + (d.fatPort ? esc(d.fatPort) : '—') + '</span>' +
-        '<span class="mname">' + esc(d.name || 'بدون نام') + '</span>' +
+        '<span class="mname">' + esc(d.name || 'بدون نام') +
+          (d.status ? '<span class="badge ' + statusClass(d.status) + '">' + esc(d.status) + '</span>' : '') + '</span>' +
         (d.phone ? '<span class="mphone">' + phoneIcon(13) + esc(d.phone) + '</span>' : '') +
       '</a>';
     }
